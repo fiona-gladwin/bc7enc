@@ -1277,22 +1277,8 @@ static uint64_t color_cell_compression_est_mode1(uint32_t num_pixels, const colo
 
 			int d = ar * pC->m_c[0] + ag * pC->m_c[1] + ab * pC->m_c[2];
 
-			// Find approximate selector
-			uint32_t s = 0;
-			if (d >= thresh[6])
-				s = 7;
-			else if (d >= thresh[5])
-				s = 6;
-			else if (d >= thresh[4])
-				s = 5;
-			else if (d >= thresh[3])
-				s = 4;
-			else if (d >= thresh[2])
-				s = 3;
-			else if (d >= thresh[1])
-				s = 2;
-			else if (d >= thresh[0])
-				s = 1;
+			// Find approximate selector (thresh[] is non-decreasing, so count the thresholds passed)
+			uint32_t s = (d >= thresh[0]) + (d >= thresh[1]) + (d >= thresh[2]) + (d >= thresh[3]) + (d >= thresh[4]) + (d >= thresh[5]) + (d >= thresh[6]);
 
 			// Compute error
 			const int l2 = pC->m_c[0] * 109 + pC->m_c[1] * 366 + pC->m_c[2] * 37;
@@ -1318,22 +1304,8 @@ static uint64_t color_cell_compression_est_mode1(uint32_t num_pixels, const colo
 
 			int d = ar * pC->m_c[0] + ag * pC->m_c[1] + ab * pC->m_c[2];
 
-			// Find approximate selector
-			uint32_t s = 0;
-			if (d >= thresh[6])
-				s = 7;
-			else if (d >= thresh[5])
-				s = 6;
-			else if (d >= thresh[4])
-				s = 5;
-			else if (d >= thresh[3])
-				s = 4;
-			else if (d >= thresh[2])
-				s = 3;
-			else if (d >= thresh[1])
-				s = 2;
-			else if (d >= thresh[0])
-				s = 1;
+			// Find approximate selector (thresh[] is non-decreasing, so count the thresholds passed)
+			uint32_t s = (d >= thresh[0]) + (d >= thresh[1]) + (d >= thresh[2]) + (d >= thresh[3]) + (d >= thresh[4]) + (d >= thresh[5]) + (d >= thresh[6]);
 
 			// Compute error
 			const color_quad_u8 *pE1 = &weightedColors[s];
@@ -1420,14 +1392,8 @@ static uint64_t color_cell_compression_est_mode7(uint32_t num_pixels, const colo
 
 			int d = ar * pC->m_c[0] + ag * pC->m_c[1] + ab * pC->m_c[2] + aa * pC->m_c[3];
 
-			// Find approximate selector
-			uint32_t s = 0;
-			if (d >= thresh[2])
-				s = 3;
-			else if (d >= thresh[1])
-				s = 2;
-			else if (d >= thresh[0])
-				s = 1;
+			// Find approximate selector (thresh[] is non-decreasing, so count the thresholds passed)
+			uint32_t s = (d >= thresh[0]) + (d >= thresh[1]) + (d >= thresh[2]);
 
 			// Compute error
 			const int l2 = pC->m_c[0] * 109 + pC->m_c[1] * 366 + pC->m_c[2] * 37;
@@ -1455,14 +1421,8 @@ static uint64_t color_cell_compression_est_mode7(uint32_t num_pixels, const colo
 
 			int d = ar * pC->m_c[0] + ag * pC->m_c[1] + ab * pC->m_c[2] + aa * pC->m_c[3];
 
-			// Find approximate selector
-			uint32_t s = 0;
-			if (d >= thresh[2])
-				s = 3;
-			else if (d >= thresh[1])
-				s = 2;
-			else if (d >= thresh[0])
-				s = 1;
+			// Find approximate selector (thresh[] is non-decreasing, so count the thresholds passed)
+			uint32_t s = (d >= thresh[0]) + (d >= thresh[1]) + (d >= thresh[2]);
 
 			// Compute error
 			const color_quad_u8* pE1 = &weightedColors[s];
