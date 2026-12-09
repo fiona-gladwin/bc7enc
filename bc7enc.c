@@ -661,16 +661,39 @@ static uint64_t evaluate_solution(const color_quad_u8 *pLow, const color_quad_u8
 	else
 	{
 		// TODO: This could be improved.
+		const uint32_t *pWeights = pParams->m_weights;
+
+		// Transform the block's interpolated colors to YCbCr once, instead of once per pixel
+		int l1[16], cr1[16], cb1[16];
+		for (uint32_t j = 0; j < N; j++)
+		{
+			const color_quad_u8 *pE1 = &weightedColors[j];
+			l1[j] = pE1->m_c[0] * 109 + pE1->m_c[1] * 366 + pE1->m_c[2] * 37;
+			cr1[j] = ((int)pE1->m_c[0] << 9) - l1[j];
+			cb1[j] = ((int)pE1->m_c[2] << 9) - l1[j];
+		}
+
 		for (uint32_t i = 0; i < pParams->m_num_pixels; i++)
 		{
 			uint64_t best_err = UINT64_MAX;
 			uint32_t best_sel = 0;
 
+			const color_quad_u8 *pC = &pParams->m_pPixels[i];
+			const int l2 = pC->m_c[0] * 109 + pC->m_c[1] * 366 + pC->m_c[2] * 37;
+			const int cr2 = ((int)pC->m_c[0] << 9) - l2;
+			const int cb2 = ((int)pC->m_c[2] << 9) - l2;
+
 			if (pParams->m_has_alpha)
 			{
 				for (uint32_t j = 0; j < N; j++)
 				{
-					uint64_t err = compute_color_distance_rgba(&weightedColors[j], &pParams->m_pPixels[i], BC7ENC_TRUE, pParams->m_weights);
+					const int dl = (l1[j] - l2) >> 8;
+					const int dcr = (cr1[j] - cr2) >> 8;
+					const int dcb = (cb1[j] - cb2) >> 8;
+					const int da = (int)weightedColors[j].m_c[3] - (int)pC->m_c[3];
+
+					uint64_t err = pWeights[0] * (uint32_t)(dl * dl) + pWeights[1] * (uint32_t)(dcr * dcr) + pWeights[2] * (uint32_t)(dcb * dcb);
+					err += pWeights[3] * (uint32_t)(da * da);
 					if (err < best_err)
 					{
 						best_err = err;
@@ -682,7 +705,11 @@ static uint64_t evaluate_solution(const color_quad_u8 *pLow, const color_quad_u8
 			{
 				for (uint32_t j = 0; j < N; j++)
 				{
-					uint64_t err = compute_color_distance_rgb(&weightedColors[j], &pParams->m_pPixels[i], BC7ENC_TRUE, pParams->m_weights);
+					const int dl = (l1[j] - l2) >> 8;
+					const int dcr = (cr1[j] - cr2) >> 8;
+					const int dcb = (cb1[j] - cb2) >> 8;
+
+					uint64_t err = pWeights[0] * (uint32_t)(dl * dl) + pWeights[1] * (uint32_t)(dcr * dcr) + pWeights[2] * (uint32_t)(dcb * dcb);
 					if (err < best_err)
 					{
 						best_err = err;
